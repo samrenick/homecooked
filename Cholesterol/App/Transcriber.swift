@@ -72,12 +72,45 @@ final class Transcriber: ObservableObject {
         if preparingModel == model { preparing = nil; preparingModel = nil }
     }
 
+    private static func config(folder: URL) -> WhisperKitConfig {
+        WhisperKitConfig(modelFolder: folder.path, verbose: false, logLevel: .error,
+                         prewarm: false, load: true, download: false)
+    }
+
     private var preparing: Task<Void, Never>?
     private var preparingModel: WhisperModel?
+
+    /// Where WhisperKit's downloader puts a model: Documents/huggingface/models/<repo>/<variant>.
+    /// Documents persists across launches and app updates (it is only lost if the app is deleted).
+    private static func localFolder(_ model: WhisperModel) -> URL {
+        URL.documentsDirectory
+            .appending(path: "huggingface/models/argmaxinc/whisperkit-coreml")
+            .appending(path: model.rawValue)
+    }
+
+    /// True when every piece of the model is already on the phone.
+    private static func isDownloaded(_ model: WhisperModel) -> Bool {
+        let folder = localFolder(model)
+        return ["MelSpectrogram", "AudioEncoder", "TextDecoder"].allSatisfy {
+            FileManager.default.fileExists(atPath: folder.appending(path: "\($0).mlmodelc").path)
+        }
+    }
 
     private func load(_ model: WhisperModel) async {
         whisper = nil
         loadedModel = nil
+        // Already downloaded: load straight from disk, with no network check at all.
+        if Self.isDownloaded(model) {
+            phase = .loading
+            if let w = try? await WhisperKit(Self.config(folder: Self.localFolder(model))) {
+                whisper = w
+                loadedModel = model
+                phase = .ready
+                return
+            }
+            // Couldn't load from disk: fall through to the normal path, which re-fetches only
+            // files that are missing or changed on the server.
+        }
         do {
             phase = .downloading(0)
             let folder = try await WhisperKit.download(variant: model.rawValue) { progress in
@@ -86,9 +119,7 @@ final class Transcriber: ObservableObject {
                 }
             }
             phase = .loading
-            let config = WhisperKitConfig(modelFolder: folder.path, verbose: false, logLevel: .error,
-                                          prewarm: false, load: true, download: false)
-            whisper = try await WhisperKit(config)
+            whisper = try await WhisperKit(Self.config(folder: folder))
             loadedModel = model
             phase = .ready
         } catch {
