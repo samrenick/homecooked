@@ -144,8 +144,10 @@ final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private func done() {
         guard !synth.isSpeaking else { return }
         isSpeaking = false
-        // Hand audio back (and un-duck music).
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // Hand audio back (and un-duck music) — unless recording has taken over the session.
+        let session = AVAudioSession.sharedInstance()
+        guard session.category == .playback else { return }
+        try? session.setActive(false, options: .notifyOthersOnDeactivation)
     }
 }
 

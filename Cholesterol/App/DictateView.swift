@@ -5,6 +5,11 @@ struct DictateView: View {
     @EnvironmentObject private var transcriber: Transcriber
     @AppStorage(WhisperModel.storageKey) private var model: WhisperModel = .small
     @AppStorage("autoCopy") private var autoCopy = true
+    @AppStorage("clearAfterCopy") private var clearAfterCopy = true
+    @AppStorage("listenRate") private var rate = 0.5
+    @StateObject private var speaker = Speaker()
+    /// What the last clear removed, so it can be put back.
+    @State private var lastCleared: String?
     // Kept across launches so a draft is never lost.
     @AppStorage("dictationDraft") private var text = ""
 
@@ -21,9 +26,15 @@ struct DictateView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { modelMenu }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear", role: .destructive) { text = "" }
-                        .disabled(text.isEmpty || transcriber.phase == .recording)
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    ShareLink(item: text) { Image(systemName: "square.and.arrow.up") }
+                        .disabled(text.isEmpty)
+                    if text.isEmpty, let lastCleared {
+                        Button("Undo") { text = lastCleared; self.lastCleared = nil }
+                    } else {
+                        Button("Clear", role: .destructive) { clear() }
+                            .disabled(text.isEmpty || transcriber.phase == .recording)
+                    }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -63,13 +74,16 @@ struct DictateView: View {
                 .frame(minHeight: 18)
 
             HStack(alignment: .center) {
-                ShareLink(item: text) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                        .labelStyle(.iconOnly)
+                Button {
+                    speaker.isSpeaking ? speaker.stop() : speaker.speak(text, rate: rate)
+                } label: {
+                    Image(systemName: speaker.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
                         .font(.title2)
+                        .contentTransition(.symbolEffect(.replace))
                         .frame(width: 56, height: 56)
                 }
-                .disabled(text.isEmpty)
+                .disabled(text.isEmpty || transcriber.phase == .recording)
+                .accessibilityLabel(speaker.isSpeaking ? "Stop reading" : "Read aloud")
 
                 Spacer()
                 RecordButton(recording: transcriber.phase == .recording,
@@ -78,25 +92,19 @@ struct DictateView: View {
                              action: toggleRecording)
                 Spacer()
 
-                Button(action: copy) {
-                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                        .font(.title2)
-                        .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 56, height: 56)
-                }
-                .disabled(text.isEmpty)
-                .accessibilityLabel("Copy")
+                SendMenu(text: text) { if clearAfterCopy { clear() } }
+                    .disabled(text.isEmpty)
             }
             .padding(.horizontal, 28)
 
-            Button(action: copy) {
-                Text(copied ? "Copied" : "Copy Text")
+            Button { copy() } label: {
+                Text(copied ? "Copied" : (clearAfterCopy ? "Copy & Clear" : "Copy Text"))
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(text.isEmpty)
+            .disabled(text.isEmpty && !copied)
             .padding(.horizontal)
         }
         .padding(.vertical, 14)
@@ -138,6 +146,7 @@ struct DictateView: View {
                 }
             }
             Toggle("Copy automatically", isOn: $autoCopy)
+            Toggle("Clear after copying", isOn: $clearAfterCopy)
         } label: {
             Image(systemName: "slider.horizontal.3")
         }
@@ -151,22 +160,31 @@ struct DictateView: View {
                 let heard = await transcriber.stop()
                 guard !heard.isEmpty else { return }
                 text = text.isEmpty ? heard : text + " " + heard
-                if autoCopy { copy() }
+                // Auto-copy never clears: you still want to read or edit what was heard.
+                if autoCopy { copy(clearing: false) }
             } else {
+                speaker.stop()
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 await transcriber.start(model)
             }
         }
     }
 
-    private func copy() {
+    private func copy(clearing: Bool = true) {
         UIPasteboard.general.string = text
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation { copied = true }
+        if clearing && clearAfterCopy { clear() }
         Task {
             try? await Task.sleep(for: .seconds(1.5))
             withAnimation { copied = false }
         }
+    }
+
+    private func clear() {
+        speaker.stop()
+        lastCleared = text
+        text = ""
     }
 }
 
