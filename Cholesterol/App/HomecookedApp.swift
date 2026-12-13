@@ -2,9 +2,11 @@ import SwiftUI
 
 @main
 struct HomecookedApp: App {
+    @UIApplicationDelegateAdaptor(OrientationLock.self) private var orientation
     @StateObject private var transcriber = Transcriber()
     /// Not persisted: the app always opens on Dictate.
-    @State private var tab = 0
+    /// (`-tab N` at launch picks another one, for screenshots.)
+    @State private var tab = UserDefaults.standard.integer(forKey: "tab")
 
     var body: some Scene {
         WindowGroup {
@@ -15,6 +17,9 @@ struct HomecookedApp: App {
                 ListenView(reply: { tab = 0 })
                     .tabItem { Label("Listen", systemImage: "speaker.wave.2") }
                     .tag(1)
+                GamesView()
+                    .tabItem { Label("Games", systemImage: "gamecontroller") }
+                    .tag(2)
             }
             .environmentObject(transcriber)
         }
