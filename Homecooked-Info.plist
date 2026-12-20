@@ -8,5 +8,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<!-- The Stand tab finds Nash on the Mac with Bonjour, like Nash Stand on the iPad. -->
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_nash._tcp</string>
+	</array>
 </dict>
 </plist>

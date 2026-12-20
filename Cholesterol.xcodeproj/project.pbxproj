@@ -191,7 +191,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_FILE = "Homecooked-Info.plist";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Homecooked downloads games from your Mac over Wi-Fi.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Homecooked downloads games and setlists from your Mac over Wi-Fi.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -223,7 +223,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_FILE = "Homecooked-Info.plist";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Homecooked downloads games from your Mac over Wi-Fi.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Homecooked downloads games and setlists from your Mac over Wi-Fi.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
