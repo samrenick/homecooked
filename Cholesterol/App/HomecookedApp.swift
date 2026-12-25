@@ -34,6 +34,9 @@ struct HomecookedApp: App {
                 StandTab()
                     .tabItem { Label("Stand", systemImage: "music.note.list") }
                     .tag(3)
+                SearchBlockView()
+                    .tabItem { Label("Searches", systemImage: "magnifyingglass") }
+                    .tag(4)
             }
             .environmentObject(transcriber)
             .onChange(of: scenePhase) { _, phase in

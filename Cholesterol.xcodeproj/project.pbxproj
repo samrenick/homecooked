@@ -8,14 +8,42 @@
 
 /* Begin PBXBuildFile section */
 		4E5300000000000000000081 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4E5300000000000000000082 /* WhisperKit */; };
+		4E5300000000000000000101 /* SearchBlocker.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4E5300000000000000000102 /* SearchBlocker.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4E5300000000000000000103 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E5300000000000000000060 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4E5300000000000000000110;
+			remoteInfo = SearchBlocker;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4E5300000000000000000104 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4E5300000000000000000101 /* SearchBlocker.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		4E5300000000000000000001 /* Cholesterol.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cholesterol.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E5300000000000000000102 /* SearchBlocker.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SearchBlocker.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4E5300000000000000000010 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		4E5300000000000000000105 /* SearchBlocker */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SearchBlocker; sourceTree = "<group>"; };
+		4E5300000000000000000106 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -42,6 +70,8 @@
 			isa = PBXGroup;
 			children = (
 				4E5300000000000000000010 /* App */,
+				4E5300000000000000000105 /* SearchBlocker */,
+				4E5300000000000000000106 /* Shared */,
 			);
 			path = Cholesterol;
 			sourceTree = "<group>";
@@ -50,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				4E5300000000000000000001 /* Cholesterol.app */,
+				4E5300000000000000000102 /* SearchBlocker.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -64,13 +95,16 @@
 				4E5300000000000000000041 /* Sources */,
 				4E5300000000000000000020 /* Frameworks */,
 				4E5300000000000000000042 /* Resources */,
+				4E5300000000000000000104 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4E5300000000000000000107 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4E5300000000000000000010 /* App */,
+				4E5300000000000000000106 /* Shared */,
 			);
 			name = Cholesterol;
 			packageProductDependencies = (
@@ -79,6 +113,25 @@
 			productName = Cholesterol;
 			productReference = 4E5300000000000000000001 /* Cholesterol.app */;
 			productType = "com.apple.product-type.application";
+		};
+		4E5300000000000000000110 /* SearchBlocker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E5300000000000000000111 /* Build configuration list for PBXNativeTarget "SearchBlocker" */;
+			buildPhases = (
+				4E5300000000000000000112 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4E5300000000000000000105 /* SearchBlocker */,
+				4E5300000000000000000106 /* Shared */,
+			);
+			name = SearchBlocker;
+			productName = SearchBlocker;
+			productReference = 4E5300000000000000000102 /* SearchBlocker.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -91,6 +144,9 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					4E5300000000000000000040 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					4E5300000000000000000110 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -113,6 +169,7 @@
 			projectRoot = "";
 			targets = (
 				4E5300000000000000000040 /* Cholesterol */,
+				4E5300000000000000000110 /* SearchBlocker */,
 			);
 		};
 /* End PBXProject section */
@@ -135,7 +192,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4E5300000000000000000112 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4E5300000000000000000107 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4E5300000000000000000110 /* SearchBlocker */;
+			targetProxy = 4E5300000000000000000103 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		4E5300000000000000000071 /* Debug */ = {
@@ -181,6 +253,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Homecooked.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KV2Y7B4G46;
@@ -213,6 +286,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Homecooked.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KV2Y7B4G46;
@@ -240,6 +314,56 @@
 			};
 			name = Release;
 		};
+		4E5300000000000000000113 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Homecooked.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KV2Y7B4G46;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SearchBlocker-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Homecooked Searches";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samuelrenick.cholesterol.searchblocker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4E5300000000000000000114 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Homecooked.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KV2Y7B4G46;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SearchBlocker-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Homecooked Searches";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samuelrenick.cholesterol.searchblocker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -257,6 +381,15 @@
 			buildConfigurations = (
 				4E5300000000000000000071 /* Debug */,
 				4E5300000000000000000072 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E5300000000000000000111 /* Build configuration list for PBXNativeTarget "SearchBlocker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E5300000000000000000113 /* Debug */,
+				4E5300000000000000000114 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
