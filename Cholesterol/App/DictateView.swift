@@ -5,7 +5,6 @@ struct DictateView: View {
     @EnvironmentObject private var transcriber: Transcriber
     @AppStorage(WhisperModel.storageKey) private var model: WhisperModel = .small
     @AppStorage("autoCopy") private var autoCopy = true
-    @AppStorage("clearAfterCopy") private var clearAfterCopy = true
     @AppStorage("listenRate") private var rate = 0.5
     @StateObject private var speaker = Speaker()
     /// What the last clear removed, so it can be put back.
@@ -14,6 +13,7 @@ struct DictateView: View {
     @AppStorage("dictationDraft") private var text = ""
 
     @State private var copied = false
+    @State private var sharing = false
     @FocusState private var editing: Bool
 
     var body: some View {
@@ -27,7 +27,8 @@ struct DictateView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { modelMenu }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    ShareLink(item: text) { Image(systemName: "square.and.arrow.up") }
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel("Share")
                         .disabled(text.isEmpty)
                     if text.isEmpty, let lastCleared {
                         Button("Undo") { text = lastCleared; self.lastCleared = nil }
@@ -40,6 +41,13 @@ struct DictateView: View {
                     Spacer()
                     Button("Done") { editing = false }
                 }
+            }
+            .sheet(isPresented: $sharing) {
+                ShareSheet(text: text) { shared in
+                    sharing = false
+                    if shared { clear() }
+                }
+                .presentationDetents([.medium, .large])
             }
             .task { await transcriber.prepare(model) }
             .onChange(of: model) { _, m in Task { await transcriber.prepare(m) } }
@@ -92,13 +100,13 @@ struct DictateView: View {
                              action: toggleRecording)
                 Spacer()
 
-                SendMenu(text: text) { if clearAfterCopy { clear() } }
+                SendMenu(text: text) { clear() }
                     .disabled(text.isEmpty)
             }
             .padding(.horizontal, 28)
 
             Button { copy() } label: {
-                Text(copied ? "Copied" : (clearAfterCopy ? "Copy & Clear" : "Copy Text"))
+                Text(copied ? "Copied" : "Copy & Clear")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
@@ -146,7 +154,6 @@ struct DictateView: View {
                 }
             }
             Toggle("Copy automatically", isOn: $autoCopy)
-            Toggle("Clear after copying", isOn: $clearAfterCopy)
         } label: {
             Image(systemName: "slider.horizontal.3")
         }
@@ -174,18 +181,33 @@ struct DictateView: View {
         UIPasteboard.general.string = text
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation { copied = true }
-        if clearing && clearAfterCopy { clear() }
+        if clearing { clear() }
         Task {
             try? await Task.sleep(for: .seconds(1.5))
             withAnimation { copied = false }
         }
     }
 
+    /// Every way of sending the text on ends here; Undo brings it back.
     private func clear() {
         speaker.stop()
         lastCleared = text
         text = ""
     }
+}
+
+/// The system share sheet. ShareLink doesn't say whether anything was shared; this does.
+private struct ShareSheet: UIViewControllerRepresentable {
+    let text: String
+    let finished: (_ shared: Bool) -> Void
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let vc = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        vc.completionWithItemsHandler = { _, completed, _, _ in finished(completed) }
+        return vc
+    }
+
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }
 
 struct RecordButton: View {
