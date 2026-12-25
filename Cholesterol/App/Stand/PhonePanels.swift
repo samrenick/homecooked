@@ -83,6 +83,8 @@ enum Columns {
 
         // Look for an empty vertical band near the middle that runs most of the way down the page.
         let span = maxX - minX
+        // Two columns fill most of the page. In a narrow block, a gap is just spaces that line up.
+        guard span * 100 >= width * 45 else { return [[printed]] }
         let gap = max(4, span * 25 / 1000)
         var best: (x: Int, start: Int, end: Int)?
         for x in stride(from: minX + span * 3 / 10, through: minX + span * 7 / 10 - gap, by: 1) {
